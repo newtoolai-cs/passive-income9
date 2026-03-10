@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Stream Gifts</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-pink: #FF2D55;
+            --primary-purple: #A855F7;
+            --coin-gold: #FFD700;
+            --dark-bg: #1a1a2e;
+            --panel-bg: rgba(20, 20, 35, 0.95);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-hover: rgba(255, 255, 255, 0.15);
+            --card-selected: rgba(255, 45, 85, 0.25);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-muted: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .phone-frame {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100dvh;
+            max-height: 932px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* === BACKGROUND VIDEO === */
+        .video-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background: #1a1a2e;
+        }
+
+        .video-bg video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            position: absolute;
+            inset: 0;
+        }
+
+        .video-bg video.active {
+            opacity: 1;
+        }
+
+        .video-bg .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0,0,0,0.35) 0%,
+                rgba(0,0,0,0.05) 15%,
+                rgba(0,0,0,0) 30%,
+                rgba(0,0,0,0) 60%,
+                rgba(0,0,0,0.5) 100%
+            );
+            z-index: 1;
+        }
+
+        /* === TOP BAR === */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 52px 16px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .streamer-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 4px 12px 4px 4px;
+        }
+
+        .streamer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 2px solid #FF2D55;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .streamer-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 10px;
+            background: #FF2D55;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .streamer-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .streamer-name {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .streamer-viewers {
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: #FF2D55;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .viewer-count {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 6px 10px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 50%;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(0,0,0,0.6);
+        }
+
+        /* === LEAGUE BADGE === */
+        .league-badge {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 6px 14px 6px 8px;
+            z-index: 10;
+        }
+
+        .league-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #FFD700, #FF8C00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .league-text {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .league-text span {
+            color: rgba(255,255,255,0.6);
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        /* === CHAT MESSAGES === */
+        .chat-area {
+            position: absolute;
+            bottom: 90px;
+            left: 12px;
+            right: 60px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chat-area.panel-open {
+            bottom: calc(55% + 60px);
+        }
+
+        .chat-msg {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 6px;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 14px;
+            padding: 6px 10px;
+            max-width: 100%;
+            animation: chatSlideIn 0.3s ease-out;
+            width: fit-content;
+        }
+
+        @keyframes chatSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-msg .username {
+            color: #A855F7;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .chat-msg .text {
+            color: rgba(255,255,255,0.9);
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .chat-msg.joined .text {
+            color: rgba(255,255,255,0.5);
+            font-style: italic;
+        }
+
+        /* === BOTTOM BAR === */
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 12px 12px 34px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: opacity 0.3s;
+        }
+
+        .bottom-bar.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .chat-input {
+            flex: 1;
+            height: 40px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 0 16px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: background 0.2s;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .chat-input:focus {
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fff;
+        }
+
+        .action-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .gift-btn-main {
+            background: linear-gradient(135deg, #FF2D55, #FF6B9D);
+            box-shadow: 0 4px 15px rgba(255, 45, 85, 0.4);
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+            animation: giftPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes giftPulse {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(255, 45, 85, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 25px rgba(255, 45, 85, 0.7);
+            }
+        }
+
+        .gift-btn-main:hover {
+            background: linear-gradient(135deg, #FF1744, #FF5580);
+            box-shadow: 0 4px 25px rgba(255, 45, 85, 0.6);
+        }
+
+        /* === GIFT PANEL === */
+        .gift-panel-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: rgba(0,0,0,0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .gift-panel-backdrop.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .gift-panel {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 25;
+            background: var(--panel-bg);
+            border-radius: 20px 20px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 60%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gift-panel.open {
+            transform: translateY(0);
+        }
+
+        .gift-panel-handle {
+            width: 36px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            margin: 10px auto 0;
+            flex-shrink: 0;
+        }
+
+        /* Progress bar */
+        .gift-progress {
+            margin: 12px 16px 8px;
+            flex-shrink: 0;
+        }
+
+        .gift-progress-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .gift-progress-avatars {
+            display: flex;
+            margin-right: 2px;
+        }
+
+        .gift-progress-avatars span {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-left: -6px;
+            border: 1.5px solid var(--dark-bg);
+        }
+
+        .gift-progress-avatars span:first-child {
+            margin-left: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .gift-progress-avatars span:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .gift-progress-text {
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            flex: 1;
+        }
+
+        .gift-progress-arrow {
+            color: rgba(255,255,255,0.4);
+            font-size: 16px;
+        }
+
+        .progress-track {
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #A855F7, #FF2D55);
+            border-radius: 2px;
+        }
+
+        /* Tabs */
+        .gift-tabs {
+            display: flex;
+            gap: 0;
+            padding: 8px 16px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+        }
+
+        .gift-tab {
+            flex: none;
+            padding: 8px 20px 12px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+            font-family: inherit;
+        }
+
+        .gift-tab.active {
+            color: #fff;
+        }
+
+        .gift-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: #FF2D55;
+            border-radius: 1px;
+        }
+
+        /* Gift Grid */
+        .gift-grid-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 12px 12px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .gift-grid-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding-bottom: 12px;
+        }
+
+        .gift-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 4px;
+            border-radius: 14px;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gift-item:hover {
+            background: var(--card-hover);
+        }
+
+        .gift-item:active {
+            transform: scale(0.95);
+        }
+
+        .gift-item.selected {
+            background: var(--card-selected);
+            border-color: var(--primary-pink);
+        }
+
+        .gift-item .gift-emoji {
+            font-size: 36px;
+            line-height: 1;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .gift-item:hover .gift-emoji {
+            transform: scale(1.15);
+        }
+
+        .gift-item.selected .gift-emoji {
+            transform: scale(1.15);
+            animation: giftBounce 0.4s;
+        }
+
+        @keyframes giftBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1.15); }
+        }
+
+        .gift-item .gift-name {
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .gift-item .gift-price {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .gift-item .gift-price .coin {
+            width: 12px;
+            height: 12px;
+            background: var(--coin-gold);
+            border-radius: 50%;
+            font-size: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: 800;
+        }
+
+        .gift-item.selected .gift-name {
+            color: var(--text-primary);
+        }
+
+        .gift-item.selected .gift-price {
+            color: var(--primary-pink);
+        }
+
+        .gift-item-send-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 5px 0;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #FF2D55, #FF6B9D);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            animation: sendBtnAppear 0.25s ease-out;
+            box-shadow: 0 2px 8px rgba(255, 45, 85, 0.4);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gift-item-send-btn:active {
+            transform: scale(0.93);
+        }
+
+        @keyframes sendBtnAppear {
+            from { opacity: 0; transform: scaleY(0); }
+            to { opacity: 1; transform: scaleY(1); }
+        }
+
+        .gift-item .hot-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #FF2D55;
+            color: #fff;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .coin-balance {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,215,0,0.15);
+            padding: 4px 10px;
+            border-radius: 14px;
+            margin-left: auto;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .coin-balance:hover {
+            background: rgba(255,215,0,0.25);
+        }
+
+        .coin-icon {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #000;
+        }
+
+        .coin-amount {
+            color: var(--coin-gold);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .coin-arrow {
+            color: rgba(255,215,0,0.6);
+            font-size: 11px;
+        }
+
+        /* === COMBO BUTTON === */
+        .combo-btn {
+            position: absolute;
+            bottom: 90px;
+            right: 80px;
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            animation: comboAppear 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .combo-btn.visible {
+            display: flex;
+        }
+
+        .combo-btn-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF2D55, #FF6B9D);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            box-shadow: 0 4px 25px rgba(255, 45, 85, 0.6);
+            animation: comboPulse 0.8s ease-in-out infinite;
+            transition: transform 0.15s;
+            border: 3px solid rgba(255,255,255,0.4);
+            position: relative;
+        }
+
+        .combo-btn-circle:active {
+            transform: scale(0.88);
+        }
+
+        .combo-btn-count {
+            color: #FFD700;
+            font-size: 18px;
+            font-weight: 800;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 12px rgba(255, 215, 0, 0.4);
+            font-style: italic;
+            animation: comboCountPop 0.3s ease-out;
+        }
+
+        @keyframes comboCountPop {
+            0% { transform: scale(1.6); }
+            100% { transform: scale(1); }
+        }
+
+        .combo-btn-label {
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        @keyframes comboAppear {
+            from { transform: scale(0) rotate(-20deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes comboPulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(255, 45, 85, 0.5); }
+            50% { box-shadow: 0 4px 35px rgba(255, 45, 85, 0.8), 0 0 15px rgba(255, 45, 85, 0.3); }
+        }
+
+        .combo-btn-timer {
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            width: 78px;
+            height: 78px;
+            pointer-events: none;
+        }
+
+        .combo-btn-timer circle {
+            fill: none;
+            stroke: rgba(255,215,0,0.7);
+            stroke-width: 3;
+            stroke-dasharray: 220;
+            stroke-dashoffset: 0;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            animation: comboTimerDrain 3s linear forwards;
+        }
+
+        @keyframes comboTimerDrain {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 220; }
+        }
+
+        /* === GIFT ANIMATION === */
+        .gift-animation-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .flying-gift {
+            position: absolute;
+            font-size: 48px;
+            animation: flyUp 1.8s ease-out forwards;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+
+        @keyframes flyUp {
+            0% { transform: scale(0.5) translateY(0); opacity: 0; }
+            10% { opacity: 1; transform: scale(1.3) translateY(0); }
+            30% { transform: scale(1) translateY(-100px); }
+            100% { transform: scale(0.6) translateY(-600px); opacity: 0; }
+        }
+
+        .gift-burst {
+            position: absolute;
+            bottom: 35%;
+            left: 15%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: burstIn 2.5s ease-out forwards;
+            z-index: 31;
+        }
+
+        @keyframes burstIn {
+            0% { transform: scale(0) translateX(-50px); opacity: 0; }
+            15% { transform: scale(1.1) translateX(0); opacity: 1; }
+            25% { transform: scale(1) translateX(0); }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: scale(0.8) translateX(20px); }
+        }
+
+        .gift-burst-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .gift-burst-sender {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .gift-burst-name {
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .gift-burst-emoji {
+            font-size: 50px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+            animation: burstEmoji 2.5s ease-out forwards;
+        }
+
+        @keyframes burstEmoji {
+            0% { transform: scale(0) rotate(-20deg); }
+            15% { transform: scale(1.3) rotate(5deg); }
+            25% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .gift-burst-combo {
+            font-size: 32px;
+            font-weight: 800;
+            color: #FFD700;
+            text-shadow: 0 2px 8px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+            animation: comboScale 0.3s ease-out;
+            font-style: italic;
+        }
+
+        @keyframes comboScale {
+            0% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        .sparkle-container {
+            position: absolute;
+            inset: 0;
+            z-index: 29;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: sparkle 0.8s ease-out forwards;
+        }
+
+        @keyframes sparkle {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .exclusive-banner {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+        }
+
+        .exclusive-banner .crown {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .exclusive-banner h3 {
+            color: #FFD700;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .exclusive-banner p {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* === STREAMER TRANSITION === */
+        .streamer-transition {
+            position: absolute;
+            inset: 0;
+            z-index: 35;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .streamer-transition.active {
+            opacity: 1;
+        }
+
+        /* Right side actions (TikTok style) */
+
+        /* Responsiveness */
+        @media (max-width: 430px) {
+            .phone-frame {
+                max-height: 100dvh;
+                border-radius: 0;
+            }
+        }
+
+        @media (min-width: 431px) {
+            .phone-frame {
+                border-radius: 40px;
+                border: 3px solid #333;
+                box-shadow: 0 0 60px rgba(0,0,0,0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Background Videos -->
+        <div class="video-bg">
+            <video id="vid0" muted playsinline preload="auto" class="active">
+                <source src="ssstik.io_1773139381907.mp4" type="video/mp4">
+            </video>
+            <video id="vid1" muted playsinline preload="auto">
+                <source src="ssstik.io_@_benminkinontiktok_1773140063526.mp4" type="video/mp4">
+            </video>
+            <video id="vid2" muted playsinline preload="auto">
+                <source src="ssstik.io_@jayyyteees_1773140179471.mp4" type="video/mp4">
+            </video>
+            <video id="vid3" muted playsinline preload="auto">
+                <source src="ssstik.io_@allanmurison_1773140197256.mp4" type="video/mp4">
+            </video>
+            <div class="overlay"></div>
+        </div>
+
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="streamer-info">
+                <div class="streamer-avatar" id="streamerAvatar">😎</div>
+                <div class="streamer-details">
+                    <div class="streamer-name" id="streamerName">tyler_cash</div>
+                    <div class="streamer-viewers">
+                        <span class="live-dot"></span>
+                        <span id="viewerText">8.2K watching</span>
+                    </div>
+                </div>
+            </div>
+            <div class="top-right">
+                <div class="viewer-count">
+                    <span>👥</span>
+                    <span id="viewerCount">2,341</span>
+                </div>
+                <button class="close-btn">&#10005;</button>
+            </div>
+        </div>
+
+        <!-- League Badge -->
+        <div class="league-badge">
+            <div class="league-icon">🏆</div>
+            <div class="league-text">
+                League Match<br>
+                <span>Mar 10 – Mar 11</span>
+            </div>
+        </div>
+
+        <!-- Right Side Actions (TikTok style) -->
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="chat-msg">
+                <span class="username">brad_k</span>
+                <span class="text">Let's go bro 🔥</span>
+            </div>
+            <div class="chat-msg">
+                <span class="username">jenny_vibes</span>
+                <span class="text">This guy is hilarious 😂</span>
+            </div>
+            <div class="chat-msg">
+                <span class="username">nick_LA</span>
+                <span class="text">W stream 🙌</span>
+            </div>
+            <div class="chat-msg">
+                <span class="username">ashley_tx</span>
+                <span class="text">Sending gifts!! 🎁</span>
+            </div>
+            <div class="chat-msg">
+                <span class="username">marcus_j</span>
+                <span class="text">Bro this is fire</span>
+            </div>
+            <div class="chat-msg">
+                <span class="username">sarah_ny</span>
+                <span class="text">Best live rn fr 💯</span>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="bottom-bar" id="bottomBar">
+            <input
+                type="text"
+                class="chat-input"
+                id="chatInput"
+                placeholder="Say something..."
+                onkeydown="handleChatInput(event)"
+            >
+            <div class="action-btns">
+                <button class="action-btn" onclick="addComment()">😊</button>
+                <button class="action-btn" onclick="addComment()">🥰</button>
+                <button
+                    class="action-btn gift-btn-main"
+                    onclick="toggleGiftPanel()"
+                    title="Send Gift"
+                >🎁</button>
+            </div>
+        </div>
+
+        <!-- Combo Button -->
+        <div class="combo-btn" id="comboBtn" onclick="comboSend()">
+            <div class="combo-btn-circle">
+                <span id="comboBtnEmoji">🎁</span>
+                <svg class="combo-btn-timer" id="comboTimer" viewBox="0 0 78 78">
+                    <circle cx="39" cy="39" r="35"/>
+                </svg>
+            </div>
+            <div id="comboBtnCount" class="combo-btn-count"></div>
+            <div class="combo-btn-label">TAP</div>
+        </div>
+
+        <!-- Gift Panel Backdrop -->
+        <div class="gift-panel-backdrop" id="giftBackdrop" onclick="toggleGiftPanel()"></div>
+
+        <!-- Gift Panel -->
+        <div class="gift-panel" id="giftPanel">
+            <div class="gift-panel-handle"></div>
+
+            <div class="gift-progress">
+                <div class="gift-progress-header">
+                    <div class="gift-progress-avatars">
+                        <span>👥</span>
+                        <span>👥</span>
+                    </div>
+                    <span class="gift-progress-text">Highest level reached. Stay tuned for more rewards!</span>
+                    <span class="gift-progress-arrow">›</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="gift-tabs">
+                <button class="gift-tab active" onclick="switchTab('gifts', this)">
+                    Gifts ✦
+                </button>
+                <button class="gift-tab" onclick="switchTab('exclusive', this)">
+                    Exclusive
+                </button>
+                <div class="coin-balance" onclick="rechargeCoins()">
+                    <span class="coin-icon">$</span>
+                    <span class="coin-amount" id="coinAmount">18.5 M</span>
+                    <span class="coin-arrow">›</span>
+                </div>
+            </div>
+
+            <div class="gift-grid-wrapper">
+                <div class="gift-grid" id="giftGrid"></div>
+                <div id="exclusiveContent" style="display: none;">
+                    <div class="exclusive-banner">
+                        <div class="crown">👑</div>
+                        <h3>Exclusive Gifts</h3>
+                        <p>Unlock premium gifts by reaching higher streamer levels!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gift Animation Layer -->
+        <div class="gift-animation-layer" id="giftAnimLayer"></div>
+
+        <!-- Sparkle Container -->
+        <div class="sparkle-container" id="sparkleContainer"></div>
+    </div>
+
+    <script>
+        // === STREAMER DATA (4 guys, American/US vibe) ===
+        const streamers = [
+            {
+                name: 'tyler_cash',
+                avatar: '😎',
+                viewers: '8.2K watching',
+                viewerCount: '2,341',
+                videoId: 'vid0'
+            },
+            {
+                name: 'ben_minkin',
+                avatar: '🤙',
+                viewers: '15.7K watching',
+                viewerCount: '5,128',
+                videoId: 'vid1'
+            },
+            {
+                name: 'jay.teees',
+                avatar: '🔥',
+                viewers: '11.3K watching',
+                viewerCount: '3,744',
+                videoId: 'vid2'
+            },
+            {
+                name: 'allan_m',
+                avatar: '💪',
+                viewers: '9.8K watching',
+                viewerCount: '4,012',
+                videoId: 'vid3'
+            }
+        ];
+
+        const SWITCH_INTERVAL = 9000; // 9 seconds per streamer
+        let currentStreamerIdx = 0;
+        let switchTimer = null;
+
+        // === GIFT DATA ===
+        const gifts = [
+            { emoji: '🌹', name: 'Rose', price: 1, hot: true },
+            { emoji: '💖', name: "Heart's Charm", price: 5 },
+            { emoji: '🦁', name: 'Lion', price: 10 },
+            { emoji: '🍕', name: 'Pizza Party', price: 15 },
+            { emoji: '🔥', name: 'Fire Effect', price: 20, hot: true },
+            { emoji: '🦋', name: 'Butterfly', price: 25 },
+            { emoji: '🎵', name: 'Music Wave', price: 30 },
+            { emoji: '🌈', name: 'Rainbow', price: 50 },
+            { emoji: '💎', name: 'Diamond', price: 100 },
+            { emoji: '🦄', name: 'Unicorn', price: 150 },
+            { emoji: '🏰', name: 'Castle', price: 200 },
+            { emoji: '🚀', name: 'Rocket', price: 500 },
+            { emoji: '👑', name: 'Crown', price: 1000, hot: true },
+            { emoji: '🐉', name: 'Dragon', price: 2000 },
+            { emoji: '🌍', name: 'Planet', price: 5000 },
+            { emoji: '⭐', name: 'Superstar', price: 10000 },
+            { emoji: '🎪', name: 'Carnival', price: 15000 },
+            { emoji: '🏆', name: 'Trophy', price: 20000 },
+            { emoji: '💫', name: 'Galaxy', price: 30000 },
+            { emoji: '🎆', name: 'Fireworks', price: 50000 },
+        ];
+
+        const chatMessages = [
+            { user: 'brad_k', text: 'Let\'s go bro 🔥' },
+            { user: 'jenny_vibes', text: 'This guy is hilarious 😂' },
+            { user: 'nick_LA', text: 'W stream 🙌' },
+            { user: 'ashley_tx', text: 'Sending gifts!! 🎁' },
+            { user: 'marcus_j', text: 'Bro this is fire' },
+            { user: 'sarah_ny', text: 'Best live rn fr 💯' },
+            { user: 'chris_atl', text: 'Just joined what did I miss??' },
+            { user: 'dani_cali', text: 'You\'re the GOAT 🐐' },
+            { user: 'jake_ohio', text: 'Yo this stream is crazy' },
+            { user: 'mia_fl', text: 'Keep going!! ❤️' },
+            { user: 'logan_nyc', text: 'No cap this is bussin' },
+            { user: 'emma_chi', text: 'Lmaoo bruh 💀' },
+            { user: 'tyler_dc', text: 'W W W W' },
+            { user: 'kaylee_tx', text: 'Sending a rose! 🌹' },
+            { user: 'david_sf', text: 'Ayo someone gift a lion 🦁' },
+            { user: 'zoe_miami', text: 'Obsessed with this stream' },
+        ];
+
+        let selectedGift = null;
+        let panelOpen = false;
+        let coins = 18500000;
+        let comboCount = 0;
+        let lastGiftEmoji = null;
+        let lastSentGift = null;
+        let comboTimeout = null;
+
+        // === INIT ===
+        function init() {
+            renderGifts();
+            startChatSimulation();
+            setupVideoSwitching();
+        }
+
+        // === VIDEO / STREAMER SWITCHING ===
+        function setupVideoSwitching() {
+            const firstVideo = document.getElementById(streamers[0].videoId);
+            firstVideo.currentTime = 0;
+            firstVideo.play().catch(() => {});
+            updateStreamerUI(streamers[0]);
+
+            switchTimer = setInterval(() => {
+                switchToNextStreamer();
+            }, SWITCH_INTERVAL);
+        }
+
+        function switchToNextStreamer() {
+            const prevIdx = currentStreamerIdx;
+            currentStreamerIdx = (currentStreamerIdx + 1) % streamers.length;
+
+            const prevStreamer = streamers[prevIdx];
+            const nextStreamer = streamers[currentStreamerIdx];
+
+            const prevVideo = document.getElementById(prevStreamer.videoId);
+            const nextVideo = document.getElementById(nextStreamer.videoId);
+
+            // Start next video
+            nextVideo.currentTime = 0;
+            nextVideo.play().catch(() => {});
+
+            // Crossfade
+            nextVideo.classList.add('active');
+            prevVideo.classList.remove('active');
+
+            // Pause previous after fade
+            setTimeout(() => {
+                prevVideo.pause();
+            }, 500);
+
+            // Update streamer UI
+            updateStreamerUI(nextStreamer);
+
+            // Add a "joined" style chat message
+            appendChat(nextStreamer.name, 'is now LIVE!', false, true);
+        }
+
+        function updateStreamerUI(streamer) {
+            document.getElementById('streamerAvatar').textContent = streamer.avatar;
+            document.getElementById('streamerName').textContent = streamer.name;
+            document.getElementById('viewerText').textContent = streamer.viewers;
+            document.getElementById('viewerCount').textContent = streamer.viewerCount;
+        }
+
+        // === RENDER GIFTS ===
+        function renderGifts() {
+            const grid = document.getElementById('giftGrid');
+            grid.innerHTML = gifts.map((g, i) => `
+                <div class="gift-item${selectedGift === i ? ' selected' : ''}" onclick="selectGift(${i})" data-idx="${i}">
+                    ${g.hot ? '<span class="hot-badge">HOT</span>' : ''}
+                    <span class="gift-emoji">${g.emoji}</span>
+                    <span class="gift-name">${g.name}</span>
+                    <span class="gift-price">
+                        <span class="coin">$</span>
+                        ${formatPrice(g.price)}
+                    </span>
+                    ${selectedGift === i ? `<button class="gift-item-send-btn" onclick="event.stopPropagation(); sendGift();">Send</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function formatPrice(p) {
+            if (p >= 1000) return (p / 1000).toFixed(p % 1000 === 0 ? 0 : 1) + 'K';
+            return p.toString();
+        }
+
+        function selectGift(idx) {
+            if (selectedGift === idx) return;
+            selectedGift = idx;
+            renderGifts();
+            const el = document.querySelector('.gift-item.selected');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function toggleGiftPanel() {
+            panelOpen = !panelOpen;
+            document.getElementById('giftPanel').classList.toggle('open', panelOpen);
+            document.getElementById('giftBackdrop').classList.toggle('open', panelOpen);
+            document.getElementById('chatArea').classList.toggle('panel-open', panelOpen);
+            document.getElementById('bottomBar').classList.toggle('hidden', panelOpen);
+        }
+
+        function switchTab(tab, el) {
+            document.querySelectorAll('.gift-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('giftGrid').style.display = tab === 'gifts' ? 'grid' : 'none';
+            document.getElementById('exclusiveContent').style.display = tab === 'exclusive' ? 'block' : 'none';
+        }
+
+        // === SEND GIFT ===
+        function sendGift() {
+            if (selectedGift === null) return;
+            const gift = gifts[selectedGift];
+
+            if (lastGiftEmoji === gift.emoji) {
+                comboCount++;
+            } else {
+                comboCount = 1;
+                lastGiftEmoji = gift.emoji;
+            }
+
+            coins = Math.max(0, coins - gift.price);
+            updateCoinDisplay();
+
+            if (panelOpen) toggleGiftPanel();
+
+            createGiftBurst(gift);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createFlyingGift(gift.emoji), i * 150);
+            }
+            createSparkles();
+            addGiftChat(gift);
+
+            lastSentGift = gift;
+            showComboButton(gift);
+            selectedGift = null;
+        }
+
+        function showComboButton(gift) {
+            const btn = document.getElementById('comboBtn');
+            const emoji = document.getElementById('comboBtnEmoji');
+            const count = document.getElementById('comboBtnCount');
+            const timer = document.getElementById('comboTimer');
+
+            emoji.textContent = gift.emoji;
+            count.textContent = comboCount > 1 ? `x${comboCount}` : '';
+            btn.classList.add('visible');
+            timer.innerHTML = '<circle cx="39" cy="39" r="35"/>';
+
+            clearTimeout(comboTimeout);
+            comboTimeout = setTimeout(() => {
+                btn.classList.remove('visible');
+                comboCount = 0;
+                lastGiftEmoji = null;
+                lastSentGift = null;
+            }, 3000);
+        }
+
+        function comboSend() {
+            if (!lastSentGift) return;
+            const gift = lastSentGift;
+            comboCount++;
+            coins = Math.max(0, coins - gift.price);
+            updateCoinDisplay();
+            createGiftBurst(gift);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createFlyingGift(gift.emoji), i * 150);
+            }
+            createSparkles();
+            addGiftChat(gift);
+            showComboButton(gift);
+        }
+
+        function createGiftBurst(gift) {
+            const layer = document.getElementById('giftAnimLayer');
+            const burst = document.createElement('div');
+            burst.className = 'gift-burst';
+            burst.innerHTML = `
+                <div class="gift-burst-info">
+                    <div class="gift-burst-sender">You</div>
+                    <div class="gift-burst-name">sent ${gift.name}</div>
+                </div>
+                <span class="gift-burst-emoji">${gift.emoji}</span>
+                ${comboCount > 1 ? `<span class="gift-burst-combo">x${comboCount}</span>` : ''}
+            `;
+            layer.appendChild(burst);
+            setTimeout(() => burst.remove(), 2600);
+        }
+
+        function createFlyingGift(emoji) {
+            const layer = document.getElementById('giftAnimLayer');
+            const el = document.createElement('div');
+            el.className = 'flying-gift';
+            el.textContent = emoji;
+            el.style.left = (20 + Math.random() * 60) + '%';
+            el.style.bottom = '30%';
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 1900);
+        }
+
+        function createSparkles() {
+            const container = document.getElementById('sparkleContainer');
+            for (let i = 0; i < 12; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.left = (20 + Math.random() * 60) + '%';
+                s.style.top = (30 + Math.random() * 30) + '%';
+                s.style.background = ['#FFD700', '#FF2D55', '#A855F7', '#fff'][Math.floor(Math.random() * 4)];
+                s.style.animationDelay = (Math.random() * 0.4) + 's';
+                container.appendChild(s);
+                setTimeout(() => s.remove(), 1200);
+            }
+        }
+
+        function updateCoinDisplay() {
+            const display = document.getElementById('coinAmount');
+            if (coins >= 1e6) display.textContent = (coins / 1e6).toFixed(1) + ' M';
+            else if (coins >= 1e3) display.textContent = (coins / 1e3).toFixed(1) + ' K';
+            else display.textContent = coins.toString();
+        }
+
+        // === CHAT SIMULATION ===
+        let chatIdx = 0;
+        function startChatSimulation() {
+            setInterval(() => {
+                const msg = chatMessages[chatIdx % chatMessages.length];
+                appendChat(msg.user, msg.text);
+                chatIdx++;
+            }, 2500 + Math.random() * 2500);
+        }
+
+        function appendChat(user, text, isGift = false, isJoined = false) {
+            const area = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'chat-msg' + (isJoined ? ' joined' : '');
+            div.innerHTML = `<span class="username">${user}</span><span class="text">${text}</span>`;
+            area.appendChild(div);
+            while (area.children.length > 6) {
+                area.children[0].remove();
+            }
+        }
+
+        function addGiftChat(gift) {
+            appendChat('You', `sent ${gift.emoji} ${gift.name}`, true);
+        }
+
+        function handleChatInput(e) {
+            if (e.key === 'Enter' && e.target.value.trim()) {
+                appendChat('You', e.target.value.trim());
+                e.target.value = '';
+            }
+        }
+
+        function addComment() {
+            document.getElementById('chatInput').focus();
+        }
+
+
+        function rechargeCoins() {}
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
